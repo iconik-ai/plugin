@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "iconik": { "type": "http", "url": "https://api.iconikai.com/mcp" }
+  }
+}

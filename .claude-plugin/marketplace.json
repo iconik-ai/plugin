@@ -1,0 +1,17 @@
+{
+  "name": "iconik",
+  "owner": {
+    "name": "Iconik",
+    "url": "https://iconikai.com"
+  },
+  "metadata": {
+    "description": "Iconik's plugins for Claude."
+  },
+  "plugins": [
+    {
+      "name": "iconik",
+      "source": "./iconik",
+      "description": "Your Iconik skills, their memory and your harnesses in Claude: install, update, publish and share agent skills."
+    }
+  ]
+}

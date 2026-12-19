@@ -1,0 +1,20 @@
+{
+  "name": "iconik",
+  "displayName": "Iconik AI",
+  "version": "0.1.1",
+  "description": "Your Iconik skills, their memory and your harnesses in Claude: install, update, publish and share agent skills.",
+  "author": {
+    "name": "Iconik",
+    "url": "https://iconikai.com"
+  },
+  "homepage": "https://iconikai.com/mcp",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agent skills",
+    "memory",
+    "registry",
+    "mcp"
+  ],
+  "privacyPolicyUrl": "https://iconikai.com/privacy-policy"
+}
