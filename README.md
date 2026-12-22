@@ -30,11 +30,3 @@ Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, 
 ## What it connects to
 Only `https://api.iconikai.com/mcp`, signed in with your Iconik account (OAuth). The plugin has no
 hooks, no scripts and no keys.
-
-## Already added Iconik by hand?
-Remove that copy so your agent does not see every tool twice. In Claude Code:
-`claude mcp remove iconik --scope user`.
-
-## Privacy and support
-Privacy policy: https://iconikai.com/privacy-policy. Terms: https://iconikai.com/terms-of-use.
-Connect page: https://iconikai.com/connect-agent.
