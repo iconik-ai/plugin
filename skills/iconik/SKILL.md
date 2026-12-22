@@ -1,13 +1,14 @@
 ---
 name: iconik
-description: Use Iconik, the user's registry of agent skills. Use when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", when the user asks to find, install, update, publish, share or clone a skill, to remember a preference for a skill, or to run or continue an Iconik harness (a saved setup for a recurring job).
+description: Use Iconik, where the user keeps their harnesses (saved setups for recurring jobs) and agent skills. Use when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", when the user asks to find, install, update, publish, share or clone a skill, to remember a preference for a skill, to create a team or invite people to one, to connect a service or website through Iconik, to use an Iconik cloud machine, or to run or continue an Iconik harness (a saved setup for a recurring job).
 ---
 
 # Iconik
 
-Iconik holds the user's agent skills: versioned instructions they install, publish and share
-with their team. Each skill can keep a memory of how the user likes it used. A harness is a
-saved setup for one recurring job: its skills, tools, memory, a database, files and tasks.
+Iconik gives the user's agents one shared harness per recurring job: its skills, tools, memory, a
+database, files and tasks. Any connected agent can open it and pick up where the last one stopped.
+It also holds the user's agent skills: versioned instructions they install, publish and share
+with their team. Each skill can keep a memory of how the user likes it used.
 
 The Iconik tools come from this plugin's `iconik` MCP server. The first call opens Iconik's
 sign-in in the browser once.
@@ -40,17 +41,30 @@ its system_prompt and harness_prompt: follow them, in that order. `references/ha
 explains the parts of a harness (skills, tools, memory, database, files, tasks, artifacts,
 activity) and the tools for each.
 
+## Teams
+Teams share skills, connectors and harnesses. `list_teams` shows the user's; `create_team`,
+`invite_to_team` and `share_skill` change them. `references/teams.md` explains roles, sharing a
+skill with a team, a few people or everyone, and invites.
+
 ## Connected services
 Iconik can hold a key or sign-in for a service (Sentry, Stripe, an MCP server...) so skills use
-it without the key reaching the chat: `list_connector_accounts`, then
-`call_connector_api_read` (or `_write`, `_delete`) or `call_connector_tool`. Optional: what the
-user already has comes first (see `references/ICONIK.md`).
+it without the key reaching the chat, and can list websites agents work on in the user's own
+browser. Start with `list_connector_accounts`. `references/connectors.md` explains connecting,
+using, sharing and removing one. Optional: what the user already has comes first (see
+`references/ICONIK.md`).
+
+## Machines
+Cloud computers Iconik runs for the user, such as one with Blender. Start with `list_machines`.
+`references/machines.md` explains starting, waiting, getting files out and stopping. Running time
+costs money, so `stop_machine` when the work is done.
 
 ## Examples
 - "Find me a skill for release notes": `list_my_skills`, then `search_skills`; offer the best
   matches and `install_skill` the one the user picks.
 - "Publish this folder to my team": `list_teams`, confirm the team, `publish_skill`, then write
   the Overview its next_step asks for.
+- "Invite Ana to my design team": `list_teams`, confirm her email and role, `invite_to_team`.
+- "Connect Sentry": `list_connectors`, `get_connector`, give the user its `connect_url`.
 - "Remember I prefer pnpm": `save_memory` on the skill in use, space "Tooling".
 - "Run the weekly report harness": `list_harnesses`, `get_harness`, follow its prompts, end with
   `post_session_summary`.

@@ -27,7 +27,7 @@ Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, 
 ## What you get
 - The Iconik MCP server (`https://api.iconikai.com/mcp`). You sign in once in the browser, with no key to copy.
 - An `iconik` skill, so your agent can create and run your harnesses, and find, install and publish
-  skills. It has a guide for harnesses and for memory.
+  skills. It has a guide for harnesses, memory, teams, connectors and machines.
 - Commands, in agents that support them: `/iconik:harness`, `/iconik:install`, `/iconik:publish`, `/iconik:memory`.
 
 ## What it connects to

@@ -2,9 +2,14 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "iconik",
   "displayName": "Iconik AI",
-  "version": "0.2.0",
-  "description": "Your Iconik skills, their memory and your harnesses in your coding agent: install, update, publish and share agent skills.",
+  "version": "0.3.0",
+  "description": "One harness for every agent you run. They share one set of skills, memory, tools, files and data, and pick up a job where the last agent stopped.",
   "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Find an Iconik skill for writing release notes and install it",
+    "Show my Iconik harnesses and continue the one I pick",
+    "Publish the skill in this folder to my Iconik team"
+  ],
   "author": {
     "name": "Iconik",
     "url": "https://iconikai.com"

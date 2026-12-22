@@ -1,7 +1,7 @@
 {
   "name": "iconik",
-  "version": "0.2.0",
-  "description": "Your Iconik skills, their memory and your harnesses in your coding agent: install, update, publish and share agent skills.",
+  "version": "0.3.0",
+  "description": "One harness for every agent you run. They share one set of skills, memory, tools, files and data, and pick up a job where the last agent stopped.",
   "author": {
     "name": "Iconik",
     "url": "https://iconikai.com"
@@ -21,7 +21,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Iconik AI",
-    "shortDescription": "Your agent skills, their memory and your harnesses",
+    "shortDescription": "One harness for every agent you run",
     "developerName": "Iconik",
     "websiteURL": "https://iconikai.com",
     "privacyPolicyURL": "https://iconikai.com/privacy-policy",
