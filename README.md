@@ -32,8 +32,8 @@ Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, 
 
 ## Updates
 New Iconik tools and new versions of your skills reach your agent without updating anything. For
-the plugin's own files, your agent checks once per session and offers the update. In Claude Code
-and GitHub Copilot CLI you can turn on automatic updates: see [Update](INSTALL.md#update).
+the plugin's own files, turn on automatic updates in Claude Code or GitHub Copilot CLI, or ask
+your agent "is my Iconik plugin up to date?" in any agent: see [Update](INSTALL.md#update).
 
 ## What it connects to
 Only `https://api.iconikai.com/mcp`, signed in with your Iconik account (OAuth). The plugin has no

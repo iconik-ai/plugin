@@ -88,7 +88,7 @@ In Claude Code: `claude mcp add --scope user --transport http iconik https://api
 
 ## Update
 
-New Iconik tools and new versions of your skills need no update: they come from Iconik's server. These steps update the plugin's own files (its skill, guides and commands). Your agent also checks once per session and offers the update.
+New Iconik tools and new versions of your skills need no update: they come from Iconik's server. These steps update the plugin's own files (its skill, guides and commands). You can also ask your agent "is my Iconik plugin up to date?".
 
 | Agent | Update now | Then |
 |---|---|---|
