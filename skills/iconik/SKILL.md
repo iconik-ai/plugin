@@ -1,6 +1,6 @@
 ---
 name: iconik
-description: Use Iconik, where the user keeps their harnesses (saved setups for recurring jobs) and agent skills. Use when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", when the user asks to find, install, update, publish, share or clone a skill, to remember a preference for a skill, to create a team or invite people to one, to connect a service or website through Iconik, to use an Iconik cloud machine, or to run or continue an Iconik harness (a saved setup for a recurring job).
+description: Use Iconik, where the user keeps their harnesses (saved setups for recurring jobs) and agent skills. Use when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", when the user asks to find, install, update, publish, share or clone a skill, to remember a preference for a skill, to create a team or invite people to one, to connect a service or website through Iconik, to use an Iconik cloud machine, or to run or continue an Iconik harness (a saved setup for a recurring job). Iconik plugin version 0.4.1.
 ---
 
 # Iconik
@@ -14,11 +14,11 @@ The Iconik tools come from this plugin's `iconik` MCP server. The first call ope
 sign-in in the browser once.
 
 ## Keep this plugin current
-This is version 0.4.0 of the plugin. Once per session, with your first Iconik call, also call
-`check_plugin_update` with version "0.4.0" and your own name. If it says an update is available,
-follow its next_step: tell the user in one line, and update only with their yes. If the plugin is
-current, say nothing about it. New Iconik tools need no update; this is for the plugin's skill,
-guides and commands.
+This is version 0.4.1 of the plugin. Pass it as `plugin_version` to `whoami`, `get_harness` and
+`get_skill`. When the answer has a `plugin` part, a newer one is out: follow its next_step, tell the
+user in one line, and update only with their yes. To check when the user asks, call
+`check_plugin_update` with version "0.4.1". New Iconik tools need no update; this is for the
+plugin's skill, guides and commands.
 
 ## Find a skill for the task
 - `list_my_skills` shows what the user has installed. If one fits the task, `get_skill` returns
