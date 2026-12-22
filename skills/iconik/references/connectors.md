@@ -8,9 +8,9 @@ There are three kinds. `list_connector_accounts` says in `use` how to work with 
 
 | Kind | Example | How to use it |
 |---|---|---|
-| API | Sentry, Stripe, HubSpot | `call_connector_api_read`, `call_connector_api_write`, `call_connector_api_delete` |
+| API | Sentry, Notion, HubSpot | `call_connector_api_read`, `call_connector_api_write`, `call_connector_api_delete` |
 | MCP server | The user's own server, or a machine (see machines.md) | `call_connector_tool` |
-| Browser | Instagram, LinkedIn, any website | Work in the user's own signed-in browser, from the account's start address |
+| Website | Reddit, X, any website | An entry in the user's list. Iconik has no tool that opens it |
 
 ## Connecting a service
 1. `list_connector_accounts`: it may be connected already, by the user or by a teammate who
@@ -24,9 +24,12 @@ There are three kinds. `list_connector_accounts` says in `use` how to work with 
 The user's own MCP servers and APIs are added on the web too. After such a server changes,
 `refresh_connector_tools` reads its tools again.
 
-**Websites** need no key: `add_browser_account` with the site and what agents may do there (read,
-post, reply, message). `update_browser_account` changes it later. The user signs in themselves in
-their browser. When the account says to ask before posting, show the exact text and wait for a yes.
+**Websites** are a list the user keeps: `add_browser_account` saves a site and what is allowed there
+(read, post, reply, message), `update_browser_account` changes it. Iconik never opens the site, and
+an entry gives no access to it. Work there only if the user has turned on this agent app's own
+browser feature and allowed the site in it, under that feature's permission prompts. When the entry
+says to ask before posting, show the exact text and wait for a yes. Otherwise tell the user the
+step needs their browser.
 
 ## Using an account
 - `list_connector_account_tools` shows its tools and which are on. Use only those that are on.
@@ -48,7 +51,7 @@ their browser. When the account says to ask before posting, show the exact text 
 ## Examples
 - "Connect Sentry": `list_connector_accounts`, `list_connectors` with "sentry", `get_connector`,
   share the setup steps and `connect_url`, wait, then `check_connector_account`.
-- "Stripe calls are failing": `check_connector_account`. If the key is rejected, the user replaces
+- "Notion calls are failing": `check_connector_account`. If the key is rejected, the user replaces
   it on the web.
 - "Let the growth team use my HubSpot": confirm the team, then `share_connector_account` with mode
   `team`.

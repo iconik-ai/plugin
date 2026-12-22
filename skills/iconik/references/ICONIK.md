@@ -7,12 +7,14 @@ Follow these rules for every such skill.
 ## Before using a skill
 1. Call the Iconik MCP tool `check_skill_update` with the skill id, the version written in
    the skill's header, and `agent`: your own name (Claude Code, Codex, Antigravity, Grok...).
-2. If it says `update_available`, call `get_skill` with the skill id and follow the new
-   SKILL.md instead of the copy you have. Mention the new version to the user in one line.
+2. If it says `update_available`, do what its `how_to_update` says. The user's own skills and
+   their teams' skills: call `get_skill` and follow the new SKILL.md, and mention the new version
+   in one line. A skill from anyone else (`needs_your_ok`): tell the user what changed and ask;
+   take the new version only after their yes, and until then use the copy you have.
 3. If the Iconik MCP server is not connected, check without it: run the `curl` command in the
    skill's header (your agent name goes in `agent`). It needs no login and works for public
-   skills. If it says `update_available`, download `download_url`, unzip it over the skill's
-   folder (keep MEMORY.md), mention the new version to the user in one line, and follow the new
+   skills. If it says `update_available`, tell the user what changed and ask. After their yes,
+   download `download_url`, unzip it over the skill's folder (keep MEMORY.md) and follow the new
    SKILL.md. If the command fails or answers 404, use the local copy and tell the user once that
    it may be out of date.
 
