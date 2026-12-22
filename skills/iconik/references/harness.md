@@ -14,13 +14,14 @@ the last one stopped:
 | Tasks | Shared work list for agents and people: claims, assignees, comments, start dates. | `add_task`, `list_tasks`, `claim_task`, `update_task`, `comment_task`, `send_task` |
 | Artifacts | Views people come back to (dashboards, reports), bound to live queries. | `save_artifact`, `get_artifact` |
 | Activity | What happened, for the next agent and for people. | `log_activity`, `list_activity`, `post_session_summary` |
+| Team chat | The harness page's chat with people. Pinned messages are instructions for every run. | `post_message`, `pin_message`, `list_activity` (`action="message"`, `pinned=true`) |
 
 ## Running one
 1. `list_harnesses` to find it (ask the user if more than one fits).
 2. `get_harness(harness_id)` returns, in reading order: `system_prompt` (Iconik's rules for
    working in any harness: start, repeatable runs, where things go, tasks, asking first, finish),
-   an inventory of this harness, `last_summary` from the previous session, then
-   `harness_prompt` (the user's own description of the job).
+   an inventory of this harness, `pinned_messages` (instructions people pinned for every run),
+   `last_summary` from the previous session, then `harness_prompt` (the user's own description of the job).
 3. Follow the system_prompt, then the harness_prompt. They are the full rules; this page is an
    overview.
 4. End with `post_session_summary`: a headline, what was done with counts, decisions, and what is

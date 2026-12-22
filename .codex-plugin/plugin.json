@@ -1,0 +1,31 @@
+{
+  "name": "iconik",
+  "version": "0.2.0",
+  "description": "Your Iconik skills, their memory and your harnesses in your coding agent: install, update, publish and share agent skills.",
+  "author": {
+    "name": "Iconik",
+    "url": "https://iconikai.com"
+  },
+  "homepage": "https://iconikai.com/connect-agent",
+  "repository": "https://github.com/iconik-ai/plugin",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agent skills",
+    "memory",
+    "harness",
+    "registry",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Iconik AI",
+    "shortDescription": "Your agent skills, their memory and your harnesses",
+    "developerName": "Iconik",
+    "websiteURL": "https://iconikai.com",
+    "privacyPolicyURL": "https://iconikai.com/privacy-policy",
+    "termsOfServiceURL": "https://iconikai.com/terms-of-use",
+    "logo": "./assets/logo.png"
+  }
+}

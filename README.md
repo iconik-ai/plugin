@@ -1,29 +1,40 @@
-# Iconik plugin for Claude
+# Iconik plugin
 
-Iconik's Claude plugin and the marketplace that lists it. Install it in Claude Code with
-`/plugin marketplace add iconik-ai/iconik-claude-plugin`, then `/plugin install iconik@iconik`.
+Iconik is a registry for agent skills: versioned publishing, install into any agent, sharing
+with your team, and a memory per skill of how you like it used. This plugin brings it to
+Claude Code, Codex, Antigravity, Grok Build, GitHub Copilot and any other agent that speaks MCP.
 
-| Path | What |
-|---|---|
-| `.claude-plugin/marketplace.json` | The `iconik` marketplace, listing the one plugin, `iconik` (install `iconik@iconik`). |
-| `iconik/.claude-plugin/plugin.json` | Manifest. `name` "iconik" is permanent; raise `version` on every release. |
-| `iconik/.mcp.json` | The Iconik MCP server (production URL). No keys: users sign in through OAuth. |
-| `iconik/skills/iconik/SKILL.md` | When and how Claude uses Iconik. |
-| `iconik/skills/iconik/references/ICONIK.md` | Generated from `ICONIK_MD` in `iconik_core/skillpack/delivery.py`. Never edit by hand. |
-| `iconik/skills/iconik/references/memory.md`, `harness.md` | Memory and harnesses explained, with examples. The harness rules themselves come from `get_harness` (`harnesses/prompts.py`). |
-| `iconik/commands/` | `/iconik:install`, `/iconik:publish`, `/iconik:memory`, `/iconik:harness`. |
+## Set up with a prompt
 
-Invariants:
-- `references/ICONIK.md` equals `ICONIK_MD`. After changing it, run
-  `cd backend && uv run python -I scripts/build_claude_plugin.py`. `test_claude_plugin` fails
-  until you do.
-- Marketplace entry name equals the manifest name. No top-level `bin/` (it blocks claude.ai and
-  Cowork installs). No keys or tokens in any file: every installer gets every file.
-- Tool names in the skill and commands are the MCP server's own (`iconik_api/mcp/server.py`).
-- User-facing copy rules apply: no em dash, no infra vendor names.
-- Validate before release: `claude plugin validate plugins/claude` and
-  `claude plugin validate plugins/claude/iconik`.
-- Release: raise `version` in plugin.json, commit, then `make plugin-publish`. It validates, then
-  pushes the committed folder to `iconik-ai/iconik-claude-plugin` as one commit authored by
-  Iconik (never a person), on top of the repo's main. Never `git subtree push` it: that
-  carries personal authors.
+Paste this into your coding agent:
+
+```text
+Set up Iconik in this coding agent using the guide at
+https://github.com/iconik-ai/plugin/blob/main/INSTALL.md.
+Install the Iconik plugin, then start the Iconik MCP sign-in
+so I can approve it in my browser.
+```
+
+Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, then `/reload-plugins`:
+
+```text
+/plugin install iconik --marketplace iconik-ai/plugin
+```
+
+## What you get
+- The Iconik MCP server (`https://api.iconikai.com/mcp`). You sign in once in the browser, with no key to copy.
+- An `iconik` skill, so your agent uses your installed skills, keeps them current and remembers
+  your preferences for each.
+- Commands, in agents that support them: `/iconik:install`, `/iconik:publish`, `/iconik:memory`, `/iconik:harness`.
+
+## What it connects to
+Only `https://api.iconikai.com/mcp`, signed in with your Iconik account (OAuth). The plugin has no
+hooks, no scripts and no keys.
+
+## Already added Iconik by hand?
+Remove that copy so your agent does not see every tool twice. In Claude Code:
+`claude mcp remove iconik --scope user`.
+
+## Privacy and support
+Privacy policy: https://iconikai.com/privacy-policy. Terms: https://iconikai.com/terms-of-use.
+Connect page: https://iconikai.com/connect-agent.
