@@ -1,8 +1,11 @@
 # Iconik plugin
 
-Iconik is a registry for agent skills: versioned publishing, install into any agent, sharing
-with your team, and a memory per skill of how you like it used. This plugin brings it to
-Claude Code, Codex, Antigravity, Grok Build, GitHub Copilot and any other agent that speaks MCP.
+Iconik gives your agents one managed harness: a saved setup for a job you do again and again,
+with its skills, memory, tools, files, database and tasks. Any connected agent can open it and
+pick up where the last one stopped, so a job can start in Claude Code and finish in Codex.
+
+This plugin connects Claude Code, Codex, Antigravity, Grok Build, GitHub Copilot and any other
+agent that speaks MCP.
 
 ## Set up with a prompt
 
@@ -23,9 +26,9 @@ Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, 
 
 ## What you get
 - The Iconik MCP server (`https://api.iconikai.com/mcp`). You sign in once in the browser, with no key to copy.
-- An `iconik` skill, so your agent uses your installed skills, keeps them current and remembers
-  your preferences for each.
-- Commands, in agents that support them: `/iconik:install`, `/iconik:publish`, `/iconik:memory`, `/iconik:harness`.
+- An `iconik` skill, so your agent can create and run your harnesses, and find, install and publish
+  skills. It has a guide for harnesses and for memory.
+- Commands, in agents that support them: `/iconik:harness`, `/iconik:install`, `/iconik:publish`, `/iconik:memory`.
 
 ## What it connects to
 Only `https://api.iconikai.com/mcp`, signed in with your Iconik account (OAuth). The plugin has no
