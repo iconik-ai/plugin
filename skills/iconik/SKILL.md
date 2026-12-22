@@ -13,6 +13,13 @@ with their team. Each skill can keep a memory of how the user likes it used.
 The Iconik tools come from this plugin's `iconik` MCP server. The first call opens Iconik's
 sign-in in the browser once.
 
+## Keep this plugin current
+This is version 0.4.0 of the plugin. Once per session, with your first Iconik call, also call
+`check_plugin_update` with version "0.4.0" and your own name. If it says an update is available,
+follow its next_step: tell the user in one line, and update only with their yes. If the plugin is
+current, say nothing about it. New Iconik tools need no update; this is for the plugin's skill,
+guides and commands.
+
 ## Find a skill for the task
 - `list_my_skills` shows what the user has installed. If one fits the task, `get_skill` returns
   its files (SKILL.md first): follow it.

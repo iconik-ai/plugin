@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "iconik",
   "displayName": "Iconik AI",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "One harness for every agent you run. They share one set of skills, memory, tools, files and data, and pick up a job where the last agent stopped.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [

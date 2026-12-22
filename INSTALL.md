@@ -2,7 +2,7 @@
 
 The Iconik plugin adds the hosted Iconik MCP server and the Iconik skill to a coding agent. Use the section for your agent. The last step signs in to Iconik in the browser. There is no key to copy.
 
-If you are a coding agent following a setup prompt: use the section for the agent you are, run its terminal commands yourself, and leave the browser sign-in to the user. The sign-in command waits for the browser: run it in a real terminal if you have one, or ask the user to run it. If there is no section for the agent you are, use [Any other agent](#any-other-agent). If Iconik was already added by hand as an MCP server, tell the user it can be removed, so they do not see every tool twice. Finish by saying what you installed and the one step left for the user: typing `/reload-plugins` in Claude Code, or starting a new session in any other agent.
+If you are a coding agent following a setup prompt: use the section for the agent you are, run its terminal commands yourself, and leave the browser sign-in to the user. The sign-in command waits for the browser: run it in a real terminal if you have one, or ask the user to run it. If there is no section for the agent you are, use [Any other agent](#any-other-agent). If Iconik was already added by hand as an MCP server, tell the user it can be removed, so they do not see every tool twice. Finish by saying what you installed and the one step left for the user: typing `/reload-plugins` in Claude Code, or starting a new session in any other agent. In Claude Code or GitHub Copilot CLI, also ask whether they want [automatic updates](#automatic-updates).
 
 ## Claude Code
 
@@ -85,6 +85,26 @@ If `add-mcp` does not support your agent, add the server to its global MCP confi
 ## MCP server only
 
 In Claude Code: `claude mcp add --scope user --transport http iconik https://api.iconikai.com/mcp`. A session that is already open does not see a server added this way, so start a new one.
+
+## Update
+
+New Iconik tools and new versions of your skills need no update: they come from Iconik's server. These steps update the plugin's own files (its skill, guides and commands). Your agent also checks once per session and offers the update.
+
+| Agent | Update now | Then |
+|---|---|---|
+| Claude Code | `claude plugin marketplace update iconik && claude plugin update iconik@iconik` | Type `/reload-plugins` |
+| Codex | `codex plugin marketplace upgrade iconik` | Start a new session |
+| GitHub Copilot CLI | `copilot plugin marketplace update iconik && copilot plugin update iconik` | Start a new session |
+| Any other agent | Run its install command above again | Start a new session |
+
+### Automatic updates
+
+Claude Code and GitHub Copilot CLI can update the plugin by themselves. This is off until you turn it on.
+
+- **Claude Code:** type `/plugin`, open **Marketplaces**, select iconik and turn on auto-update. Or add `"autoUpdate": true` next to `"source"` under `extraKnownMarketplaces`, `iconik` in `~/.claude/settings.json`. New versions load the next time you start Claude Code, or when you type `/reload-plugins`.
+- **GitHub Copilot CLI:** add `"autoUpdate": true` to the `iconik` entry under `extraKnownMarketplaces` in your Copilot user settings.
+
+If you are a coding agent: turn this on only if the user says yes, and change nothing else in that file.
 
 ## Check it works
 
