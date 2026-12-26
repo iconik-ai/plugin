@@ -1,10 +1,16 @@
 ---
-description: Start or continue an Iconik harness job
-argument-hint: "[harness name, or the job to do]"
+description: Open an Iconik harness and carry on its work, or create one
+argument-hint: "[harness name, or the area it should own]"
 ---
 
-Run the Iconik harness for: $ARGUMENTS
+Iconik harness: $ARGUMENTS
 
-Find it with `list_harnesses` (ask if more than one fits), then call `get_harness` and follow its
-system_prompt, then its harness_prompt. When the work is done, post what this session did with
-`post_session_summary`.
+Load the `iconik` skill first: that shows its folder, which holds the `references/` and `scripts/` named here.
+Do not search the disk for them.
+
+Look for the harness with `list_harnesses` (ask if more than one fits).
+- **It exists:** call `get_harness` and follow its system_prompt, then its harness_prompt. `plan_schedule` says what
+  is due. When the work is done, post what this session did with `post_session_summary`.
+- **It does not, or the user asked for a new one:** follow `references/create-harness.md`, also when a
+  harness turns out to own the area already. Build or change nothing before the user has seen the plan and
+  said yes.

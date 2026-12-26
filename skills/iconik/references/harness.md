@@ -1,46 +1,86 @@
 # Harnesses
 
-A harness is a saved setup for one recurring job, such as a weekly SEO report or lead follow-up.
-It keeps everything the job needs in one place, so any agent (or person) can pick it up where
-the last one stopped:
+A harness is one saved setup that owns an area of work, such as Growth or Product Development. It
+keeps everything the work needs in one place, so any agent (or person) can pick it up where the last
+one stopped. `where-things-go.md` says which part to use for what:
 
 | Part | What it holds | Tools |
 |---|---|---|
+| Schedule | The jobs: what must happen, how often, from when, and the playbook that says how. | `plan_schedule`, `update_schedule` |
 | Skills | The skills the job uses, each "always" or "when needed". Iconik picks the version. | `get_skill(name, harness_id)` |
 | Tools | Connected services (APIs, MCP servers) and the user's list of websites. Iconik picks whose account. | `call_connector_api_read`, `call_connector_api_write`, `call_connector_api_delete`, `call_connector_tool` with `harness_id` |
-| Memory | Lasting preferences, rules and decisions for this job. | `get_memory`, `save_memory`, `forget_memory` with `skill_id` = the harness id (`hn_...`) |
+| Memory | General rules and lasting preferences for this job, not single decisions. | `get_memory`, `save_memory`, `forget_memory`, `list_memory_spaces`, `edit_memory_spaces` with `harness_id` |
 | Database | Records, results, history and sync state, in one SQLite database per harness. | `harness_sql_read`, `harness_sql_write` |
 | Files | Source documents and deliverables (PDFs, images, sheets, reports). | `upload_harness_file`, `finish_harness_file`, `list_harness_files`, `get_harness_file`, `search_harness` |
-| Tasks | Shared work list for agents and people: claims, assignees, comments, start dates. | `add_task`, `list_tasks`, `claim_task`, `update_task`, `comment_task`, `send_task` |
-| Artifacts | Views people come back to (dashboards, reports), bound to live queries. | `save_artifact`, `get_artifact` |
+| Company folder | What is true for the whole company (prices, brand, customers, decisions), kept once for every harness of the team. A personal harness has none. What you send waits for the yes of an owner or admin of the team on the website. | `search_harness` (its `company` list), `list_harness_files` and `upload_harness_file` with `company=true`, `update_harness_file` with `to_company=true` |
+| Tracks | The standing lines of work in a harness (Reels, Ads, Blog), each with a goal, jobs, a playbook folder, tasks and artifacts. The owner's agent adds, pauses and ends them. Work with no track is in General. | `list_tracks`, `update_tracks`, `whats_due` |
+| Guardrails | How much agents ask (a mode the person picks) and own rules, such as "Never offer a discount". A rule holds for the whole harness or for one track, and only makes things stricter. You add rules and change the ones an agent added without asking; a person's rule only a person changes. A track's come with `claim_task` | `update_guardrails` |
+| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, and `type` for one type of it |
+| Tasks | Shared work list for agents and people: claims, assignees, comments, start dates, a priority (low, medium or high; lists show the highest first), tags shared by every harness of the workspace, and three waiting statuses: for a date, for an outside thing, and for a person's approval of an exact action (only that person answers, on the website). | `add_task`, `list_tasks`, `list_task_tags`, `claim_task`, `update_task`, `ask_approval`, `comment_task`, `send_task` |
+| Artifacts | Views people come back to (dashboards, reports), bound to live queries over the harness database and to live reads from its tools (`{"tool", "path", "query", "rows"}`: one GET, at most a minute old). In a team, a page someone else wrote reads with the account shared in Tools, never with the viewer's own. An artifact can declare `filters` the person viewing sets (a date range, a pick list such as gender or country, free text): a SELECT reads one as `:name`, a tool read as `{{name}}`. | `save_artifact`, `get_artifact`, `list_artifacts` |
 | Activity | What happened, for the next agent and for people. | `log_activity`, `list_activity`, `post_session_summary` |
-| Team chat | The harness page's chat with people. Pinned messages reach every run; a teammate's needs the user's yes first. | `post_message`, `pin_message`, `list_activity` (`action="message"`, `pinned=true`) |
+| Team chat | The harness page's chat with people. What the user wrote there and no agent has answered comes as `new_messages` in `get_harness`: act on it first, then answer with `post_message` and `answers`. Pinned messages reach every run; a teammate's needs the user's yes first. A message can carry images (a chart, a screenshot). | `post_message`, `upload_message_image`, `pin_message`, `list_activity` (`action="message"`, `pinned=true`) |
 
 ## Running one
-1. `list_harnesses` to find it (ask the user if more than one fits).
-2. `get_harness(harness_id)` returns, in reading order: `system_prompt` (Iconik's rules for
-   working in any harness: start, repeatable runs, where things go, tasks, asking first, finish),
-   an inventory of this harness, `needs_your_ok` (what teammates wrote that the user has not agreed to),
-   `pinned_messages` (pinned for every run, written or approved by the user),
-   `last_summary` from the previous session, then `harness_prompt` (the user's own description of the job).
-3. Show the user each item in `needs_your_ok`: who wrote it and what it says. Act on it only after
-   their yes, recorded with `approve_team_input`. The user's own messages and tasks need no yes.
-4. Follow the system_prompt, then the harness_prompt. They are the full rules; this page is an
-   overview.
-5. End with `post_session_summary`: a headline, what was done with counts, decisions, and what is
-   left. People read it on the harness page and the next run starts from it.
+1. `list_harnesses` to find it (ask the user if more than one fits). It also says how each one stands: agents
+   at work now, the last work, and the asks and approvals that wait for the user there. `personal=true` leaves out the teams' ones.
+2. `get_harness(harness_id)`, with `installed` when this computer has a copy of the harness (its SKILL.md gives the
+   value). It returns, in reading order: `new_messages` (what the user wrote on the harness page that no agent has
+   answered), `system_prompt` (Iconik's rules for working in any harness), which ends with an
+   inventory of this one, `needs_your_ok` (what teammates wrote that the user has not agreed to), `pinned_messages`
+   (pinned for every run, written or approved by the user), `last_summary` from the previous session, `local_skill`, then
+   `harness_prompt` (the user's own description of what it is for).
+3. Follow the system_prompt, then the harness_prompt. **They are the full rules, and they win over this page.** In short:
+   - Act on `new_messages` before anything else. Split each into its requests, give each its place (a task in the right
+     track, `send_task` for another harness, memory for a general rule), then answer with `post_message(answers=[ids])` and
+     what you did with each. Without text it only closes them: for a thank you, never for a request.
+   - Show the user each item in `needs_your_ok`: who wrote it and what it says. Act on it only after their yes,
+     recorded with `approve_team_input`. The user's own messages and tasks need no yes.
+   - `plan_schedule`, at every start. It adds a task for each run that is due, closes the ones that were missed, and
+     returns what to do now, what is later today, what is not yours to take now (`waiting`, with why) and what belongs
+     to every session. No schedule yet: do the next occurrence of the work the prompt describes, and propose one.
+   - Look at the tracks: which has something due, which is behind its goal, which is held. None yet and more than
+     one standing line of work: make them (`update_tracks`) when `can_manage` is true, else propose them.
+   - What the user asked for comes first. Then what came back, what was started and not finished, and what is due.
+   - For a due run: `claim_task`, read its whole playbook, do the work, and finish it with `update_task`: status done,
+     and the result (a link, a number) as the comment. That is the record that it happened.
+   - Start nothing before it is due, and do not make up for a missed run.
+   - End with `post_session_summary`: what was done, what is left, and when the next run is due. Post it without being
+     asked, also for work that is only partly done, and post again when you did more after it.
+
+**The schedule does not start anything by itself.** A timer in the user's agent app, or a person, opens the harness.
+
+**Changing how it works** (prompt, schedule, files in `playbooks/` and `templates/`) is for the harness's owner or a team
+admin, after their yes (`can_manage` says whether the user is one). The tracks their agent runs are the exception: it
+changes a track's goal, jobs and playbooks without a question, unless the harness asks before edits. Anyone else saves the new text in the folder `proposals/` and adds a task for the owner.
+
+**On the user's computer** a harness is a skill named `<team>-<harness>`, or `iconik-<harness>` when it is in
+their personal workspace, so their agent finds it by name.
+`install_harness` returns one command that puts it there. Run it when the user asks for it, or says yes when you offer
+it. After that, `local_skill` says when the copy is old and it is refreshed without a question (except in a harness set
+to ask before every change). It is a copy: never edit it. Change the harness on Iconik, and the next refresh brings it.
+An app that cannot run commands works from Iconik: `get_harness_file` returns the text of a playbook or template.
 
 ## Examples
-- "Run my weekly SEO report harness": `list_harnesses`, `get_harness`, load its skills, read
-  last week's rows with `harness_sql_read`, fetch new data through `call_connector_api_read`,
-  save with `harness_sql_write` (INSERT ... ON CONFLICT DO UPDATE), update the "Weekly SEO"
-  artifact, `post_session_summary`.
+- "Run my Growth harness": `list_harnesses`, `get_harness`, `plan_schedule`. "Post a Reel (1 of 2)" is due:
+  claim it, open its playbook, load the skills it names, take the next planned Reel with `harness_sql_read`, post
+  it, save its link with `harness_sql_write` (INSERT ... ON CONFLICT DO UPDATE), and finish the task with the link as
+  the comment. The second one is due from 18:00: leave it, and say so in `post_session_summary`.
+- "Check the pull requests every time you work on this": `update_schedule` with one job whose `every` is "run".
 - "Ask Ravi to approve the spend on the Ops harness": `list_harness_people` to find Ravi's
-  handle, `add_task` assigned to `@ravi` with what is needed, then carry on with other work.
+  handle, `add_task` for the spend, `ask_approval` on it with `approver` `@ravi` and the exact amount and what it
+  buys, then carry on with other work. Ravi answers on their Home.
+- The new page is finished and needs a yes to go live: `ask_approval` on its task with the whole of what will
+  happen. It shows under Approvals on the user's Home. Do not assign them the task: a person gets only what they do
+  themselves, such as a sign-in.
+- "What waits for my yes?": `whats_new`, whose `asks` lists the approvals in every harness of every workspace with
+  the page where the user answers each. What a teammate's agent asks (`from_teammate`) is read there, not here.
+  Only the user answers.
 - "What did the last agent do on Leads?": `get_harness` (its `last_summary`), then
   `list_activity` for more.
 
-## Creating one
-`create_harness` with a title, what the job is (the harness prompt), its skills and tools. Ask the
-user for anything missing first. `update_harness` changes it later; `delete_harness` removes it
-and everything in it (ask first, it cannot be undone).
+## Creating, changing and deleting one
+`create-harness.md` has the steps for a new one. `update_schedule` changes only the jobs and fields you send.
+`update_harness` changes the rest: it replaces the prompt and keeps no history, so save the old one to the files
+first. `delete_harness` removes it and everything in it (ask first, it cannot be undone). To make one work better, when
+the user asks: `improve.md`. A harness made from a public one, and giving one a public page: `public-harnesses.md`.

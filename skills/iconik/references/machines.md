@@ -16,6 +16,9 @@ today). It keeps its files when it is off. The user adds and deletes machines on
    machine is off too.
 5. `stop_machine` when the work is done. It saves the project first.
 
+In a team the user runs, `list_machines` also names the machines of teammates (`can_use` false, with the owner):
+say that they are there if asked, never try to use them. Their owner shares one on the web.
+
 ## Time and cost
 Running time is billed to the machine's owner and counts toward their monthly hours.
 - `start_machine` starts it ahead of time (1 to 2 minutes; `get_machine` until it is `ready`). Use

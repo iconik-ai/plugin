@@ -1,7 +1,7 @@
 # Iconik plugin
 
-Iconik gives your agents one managed harness: a saved setup for a job you do again and again,
-with its skills, memory, tools, files, database and tasks. Any connected agent can open it and
+Iconik gives your agents one managed harness: a saved setup that owns an area of work, such as
+Growth or Product Development, with its schedule, skills, memory, tools, files, database and tasks. Any connected agent can open it and
 pick up where the last one stopped, so a job can start in Claude Code and finish in Codex.
 
 This plugin connects Claude Code, Codex, Antigravity, Grok Build, GitHub Copilot and any other
@@ -26,9 +26,15 @@ Or follow [INSTALL.md](INSTALL.md) yourself. Inside Claude Code it is one line, 
 
 ## What you get
 - The Iconik MCP server (`https://api.iconikai.com/mcp`). You sign in once in the browser, with no key to copy.
-- An `iconik` skill, so your agent can create and run your harnesses, and find, install and publish
-  skills. It has a guide for harnesses, memory, teams, connectors and machines.
-- Commands, in agents that support them: `/iconik:harness`, `/iconik:install`, `/iconik:publish`, `/iconik:memory`.
+- An `iconik` skill, so your agent can:
+  - create a skill from your real examples, fix one that gets something wrong, and try it before you publish it
+  - find, install and share skills
+  - create and run your harnesses, each with a schedule: what must happen, how often, and the playbook that says how
+  - improve a skill or harness by testing small edits, when you ask
+
+  It also covers what to keep where, a harness's memory, teams, connectors and machines.
+- Commands, in agents that support them: `/iconik:harness`, `/iconik:improve`, `/iconik:install`,
+  `/iconik:publish`, and `/iconik:memory` to show or change what a harness has learned about its job.
 
 ## Updates
 New Iconik tools and new versions of your skills reach your agent without updating anything. For
@@ -44,11 +50,12 @@ turns its permission prompts off.
 |---|---|
 | Publish or change your skills, or share them | `publish_skill`, `clone_skill`, `update_skill_from_parent`, `update_skill_listing`, `upload_skill_media`, `share_skill` |
 | Send an email | `invite_to_team` (an invite), `share_skill` with a person's address |
-| Post where your team reads it | `post_message`, `add_task`, `send_task`, `comment_task`, `post_session_summary` |
-| Change a harness and its data | `create_harness`, `update_harness`, `harness_sql_write`, `save_artifact`, `upload_harness_file`, `save_memory` |
+| Post where your team reads it | `post_message`, `upload_message_image`, `add_task`, `send_task`, `comment_task`, `post_session_summary` |
+| Change a harness, its schedule and its data | `create_harness`, `update_harness`, `update_task_tag`, `update_schedule`, `plan_schedule`, `harness_sql_write`, `save_artifact`, `upload_harness_file`, `save_memory` |
 | Send, change or delete in a service you connected | `call_connector_api_write`, `call_connector_api_delete`, `call_connector_tool`. Only for accounts you connected or a teammate shared with you, and only with the tools switched on there. Delete tools start off. |
 | Delete in Iconik (cannot be undone) | `delete_skill`, `delete_harness`, `delete_harness_file`, `delete_artifact`, `forget_memory`, `remove_skill_media`, `disconnect_connector` |
 | Start a cloud machine, which uses your hours | `start_machine` |
+| Give your agent a command that saves a harness as a skill on your computer | `install_harness` |
 
 It does not move money: Iconik refuses transfers and payouts.
 
@@ -67,4 +74,8 @@ turned on and allowed by you.
 
 ## What it connects to
 Only `https://api.iconikai.com/mcp`, signed in with your Iconik account (OAuth). The plugin has no
-hooks, no scripts and no keys.
+hooks and no keys. It has two scripts in `skills/iconik/scripts/`, which your agent runs. Neither makes a network
+call:
+- `harness_plan.py` checks the plan of a new harness. It reads and writes the plan's files in one folder.
+- `skill_check.py` checks a skill's folder before you publish it, and packs it as a zip. It never runs the skill's
+  files.
