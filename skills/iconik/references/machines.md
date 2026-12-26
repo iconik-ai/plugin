@@ -1,5 +1,8 @@
 # Machines
 
+Two kinds. **The user's own computers** run a harness by themselves when something is due: see "Running by itself" in
+`harness.md`; `list_machines` lists them under `computers`. The rest of this page is about **cloud machines**.
+
 A machine is a cloud computer Iconik runs for the user, with software agents can drive (Blender
 today). It keeps its files when it is off. The user adds and deletes machines on the web, so if
 `list_machines` is empty, say so and point them there.

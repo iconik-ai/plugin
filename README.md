@@ -55,6 +55,7 @@ turns its permission prompts off.
 | Send, change or delete in a service you connected | `call_connector_api_write`, `call_connector_api_delete`, `call_connector_tool`. Only for accounts you connected or a teammate shared with you, and only with the tools switched on there. Delete tools start off. |
 | Delete in Iconik (cannot be undone) | `delete_skill`, `delete_harness`, `delete_harness_file`, `delete_artifact`, `forget_memory`, `remove_skill_media`, `disconnect_connector` |
 | Start a cloud machine, which uses your hours | `start_machine` |
+| Let a harness run on your computer, on your Claude plan | `attach_harness_machine`, `run_harness_now`, `pause_harness_machine`. Start itself is yours, on the harness page. |
 | Give your agent a command that saves a harness as a skill on your computer | `install_harness` |
 
 It does not move money: Iconik refuses transfers and payouts.

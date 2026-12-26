@@ -15,7 +15,7 @@ one stopped. `where-things-go.md` says which part to use for what:
 | Company folder | What is true for the whole company (prices, brand, customers, decisions), kept once for every harness of the team. A personal harness has none. What you send waits for the yes of an owner or admin of the team on the website. | `search_harness` (its `company` list), `list_harness_files` and `upload_harness_file` with `company=true`, `update_harness_file` with `to_company=true` |
 | Tracks | The standing lines of work in a harness (Reels, Ads, Blog), each with a goal, jobs, a playbook folder, tasks and artifacts. The owner's agent adds, pauses and ends them. Work with no track is in General. | `list_tracks`, `update_tracks`, `whats_due` |
 | Guardrails | How much agents ask (a mode the person picks) and own rules, such as "Never offer a discount". A rule holds for the whole harness or for one track, and only makes things stricter. You add rules and change the ones an agent added without asking; a person's rule only a person changes. A track's come with `claim_task` | `update_guardrails` |
-| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, and `type` for one type of it |
+| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, `type` for one type of it, and `run_id` for what one run on a machine did |
 | Tasks | Shared work list for agents and people: claims, assignees, comments, start dates, a priority (low, medium or high; lists show the highest first), tags shared by every harness of the workspace, and three waiting statuses: for a date, for an outside thing, and for a person's approval of an exact action (only that person answers, on the website). | `add_task`, `list_tasks`, `list_task_tags`, `claim_task`, `update_task`, `ask_approval`, `comment_task`, `send_task` |
 | Artifacts | Views people come back to (dashboards, reports), bound to live queries over the harness database and to live reads from its tools (`{"tool", "path", "query", "rows"}`: one GET, at most a minute old). In a team, a page someone else wrote reads with the account shared in Tools, never with the viewer's own. An artifact can declare `filters` the person viewing sets (a date range, a pick list such as gender or country, free text): a SELECT reads one as `:name`, a tool read as `{{name}}`. | `save_artifact`, `get_artifact`, `list_artifacts` |
 | Activity | What happened, for the next agent and for people. | `log_activity`, `list_activity`, `post_session_summary` |
@@ -48,7 +48,24 @@ one stopped. `where-things-go.md` says which part to use for what:
    - End with `post_session_summary`: what was done, what is left, and when the next run is due. Post it without being
      asked, also for work that is only partly done, and post again when you did more after it.
 
-**The schedule does not start anything by itself.** A timer in the user's agent app, or a person, opens the harness.
+**What opens a harness when something is due:** a machine it is attached to (below), a timer in the user's agent app, or
+a person.
+
+## Running by itself on the user's computer
+A harness can be attached to a computer. When something is due there, a small program on it starts Claude Code, signed in
+as that person and on their Claude plan, in a folder of the harness's own. One run works on one track, and ends when
+nothing is left that it can do.
+- `list_machines(harness_id)` says what it runs on and how each machine is. `runs_on` is empty when nothing is attached.
+- `attach_harness_machine` adds a new computer, or one the user has. The first time, the answer has one command: the user
+  runs it on that computer. The page Runs on of the harness has the same steps, and the last one, Start, is theirs: it
+  shows what the runs may use.
+- `run_harness_now` starts a run without waiting for the schedule. `list_harness_runs` shows how runs went and what each
+  one left. `pause_harness_machine` pauses a machine, or lets it go on.
+- **In such a run nobody is there.** Decide what you can. For what needs a person, put the question on the task
+  (`waiting_approval`, or a comment) and go on with the next one. The changes that need the owner (prompt, playbooks,
+  schedule, sharing, public page) are not there in a run: write the text in `proposals/` and add a task.
+- With a repository, a run gets a copy on a branch of its own. Commit there and write the branch on the task. It is pushed
+  when the run ends. Files of a harness without code are kept for its next run; what people should see is an artifact.
 
 **Changing how it works** (prompt, schedule, files in `playbooks/` and `templates/`) is for the harness's owner or a team
 admin, after their yes (`can_manage` says whether the user is one). The tracks their agent runs are the exception: it
