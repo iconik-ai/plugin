@@ -57,7 +57,9 @@ one stopped. `where-things-go.md` says which part to use for what:
    - Keep a task's notes current with `update_task` and `note_add`, which puts a line under them. `notes` replaces them
      all: for long ones send the `notes_rev` that came with the whole notes.
    - End with `post_session_summary`: what was done, what is left, and when the next run is due. Post it without being
-     asked, also for work that is only partly done, and post again when you did more after it.
+     asked, also for work that is only partly done, and post again when you did more after it. `closes` closes the open
+     tasks this session finished, each with a comment on what was done: write down what you completed first, then find
+     each item's task with `list_tasks` and `brief=true`. Only a task that is wholly finished.
 
 **What opens a harness when something is due:** a machine it is attached to (below), a timer in the user's agent app, or
 a person. A timer calls `whats_due` first and stops when `due` is false. Else it opens what `wake_now` names, one

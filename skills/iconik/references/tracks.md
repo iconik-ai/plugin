@@ -38,7 +38,7 @@ whole harness, and has a `run` id.
 2. The run holds the workstream, not its tasks: `claim_task` each one before you change it or ask a yes for it, also one
    you just added. The answer has its notes and last comments. Never claim a person's task or one that waits.
    Do what is there: its messages, what came back, what is due, then its open tasks.
-3. End with `post_session_summary(run=...)`. That frees it. Add `wake_at` and `wake_why` when it should start again at a
+3. End with `post_session_summary(run=..., closes=[...])`: the open tasks you finished, each with a comment. That frees it. Add `wake_at` and `wake_why` when it should start again at a
    moment nothing else says, such as "see how the Reel did tomorrow at 10:00".
 - **The next one in the same session:** send the `rules_id` of the last answer. Rules, skills and tools you have are then not sent again.
 - Refused because somebody works it: take another one. Your context was cut in the middle: `get_harness(run=...)`.
