@@ -17,10 +17,12 @@ same files by hand and go through the checks in step 5 yourself.
 ## 2. Ask only what is missing
 Take what the user already said, propose sensible answers, and ask the rest in one message:
 1. **Goal:** what should be different, by how much, by when? How is it measured?
-2. **Jobs:** what has to happen, how often, from what time, and what does a good result look like?
-3. **Approved:** what may an agent do without a question each time? What are the limits (posts a day, money)?
-4. **People:** who is it for, and who answers when an agent is stuck? Personal or a team?
-5. **Sources:** which services, documents and past examples should it use?
+2. **Lines of work:** which kinds of work go on side by side in this area, such as Reels, Ads and Blog? Each becomes
+   a workstream with its own goal, jobs, playbooks, rules and memory. One kind of work only: none.
+3. **Jobs:** what has to happen in each, how often, from what time, and what does a good result look like?
+4. **Approved:** what may an agent do without a question each time? What are the limits (posts a day, money)?
+5. **People:** who is it for, and who answers when an agent is stuck? Personal or a team?
+6. **Sources:** which services, documents and past examples should it use?
 
 A service that is not connected: give the user its `connect_url` (`get_connector`). Keys never go in chat.
 The harness can list the tool already, with a task for the user to connect it. In a team harness each member
@@ -36,7 +38,7 @@ full paths and no variables, so the user's agent app has little to ask about.
 
 | File | What goes in |
 |---|---|
-| `plan.json` | Title, about, goal, **schedule**, skills, tools, sharing, first facts, first tasks, pages |
+| `plan.json` | Title, about, goal, tracks, **schedule**, skills, tools, sharing, first facts, first tasks, pages |
 | `prompt.md` | Goal, Choosing the work, What is approved, Rules, Done |
 | `playbooks/*.md` | One per job: how it is done, the skills it uses, the checks, what to save |
 | `schema.sql` | Tables, one statement each, safe to run twice |
@@ -45,6 +47,7 @@ full paths and no variables, so the user's agent app has little to ask about.
 The other lists in `plan.json` start empty. One entry of each looks like this:
 ```json
 {
+  "tracks": [{"name": "Blog", "goal": "Two posts a week, 4,000 visits a month by 31 March 2027", "goal_target": 4000, "goal_due": "2027-03-31"}],
   "skills": [{"skill": "@ana/blog-writer", "mode": "on_demand"}],
   "tools": [{"slug": "google_search_console"}],
   "memory": [{"text": "Prefers headlines under 60 characters.", "space": "Tone", "kind": "preference"}],
@@ -85,6 +88,8 @@ A Product Development harness:
 | `month_day` | With "month": 1 to 28 |
 | `at` | Not before this time. With "day", the first run from the first time, and so on. Otherwise one time |
 | `starts_on`, `active` | Nothing is due before this date. `false` pauses the job |
+
+With workstreams (`tracks` in the plan), give each job and first task its `track` by name, and keep its playbooks in `playbooks/<track>/`.
 
 Every harness has "Plan the week": it compares the goal with last week and chooses this week's work. It is the only job
 that needs no playbook.
@@ -129,13 +134,15 @@ changed since the last preview. Never run `preview` and `steps` in one go.
 ```bash
 python3 scripts/harness_plan.py steps <folder>
 ```
-It lists the calls in order: `create_harness` first, then tables, files, the schedule (`update_schedule`, after the
+It lists the calls in order: `create_harness` first, then the workstreams, tables, files, the schedule (`update_schedule`, after the
 playbooks its jobs name), memory, pages and tasks. Make each call and record it, so an interrupted setup continues
 where it stopped:
 ```bash
 python3 scripts/harness_plan.py done <folder> create --harness-id hn_...
 python3 scripts/harness_plan.py done <folder> db-1 db-2
 ```
+`tracks.md` says how to look after the lines of work later.
+
 The plan, the first prompt and the first tables are saved in the harness under `setup/`. A later
 improvement compares with them and can go back to them.
 
@@ -149,8 +156,9 @@ improvement compares with them and can go back to them.
    with `install_harness`, so their agent finds it by name.
 
 The schedule does not start anything by itself. If the work should happen without the user, offer a timer in their agent
-app that says "run my Growth harness", near the times in the schedule. The timer only opens the harness: rules,
-steps, templates and times live in the harness, or the next agent will not have them.
+app, near the times in the schedule, with exactly these words: "Timer for my Growth harness (hn_...). Call whats_due
+first. When due is false, stop. Else open the harness and do what is due." The timer only opens the harness: rules, steps,
+templates and times live in the harness, or the next agent will not have them.
 
 ## When a harness already owns the area
 One area has one harness, so its jobs share numbers and do not repeat each other's work.
@@ -166,6 +174,7 @@ One area has one harness, so its jobs share numbers and do not repeat each other
 
 ## Example: Growth for a small notes app
 - **Goal:** organic visits from 10,000 to 13,000 a month by 31 March 2027, measured in Search Console.
+- **Workstreams:** Search (visits from 10,000 to 13,000), Blog (two posts a week), Reels (two a day).
 - **Schedule:** "Plan the week", Monday. "Search numbers", every day. "Blog post", twice a week, from Monday and
   Thursday. "Weekly report", Friday. "Plan the week's Reels", Monday. "Post a Reel", twice a day, from 11:00 and 18:00.
 - **Approved:** two blog posts a week, two Reels a day. Needs a yes: paid ads, emails, deleting anything.

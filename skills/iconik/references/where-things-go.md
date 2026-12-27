@@ -43,7 +43,7 @@ Then pick its home by how far the rule reaches:
 | The rule is about | Home |
 |---|---|
 | How a skill does its work, in any harness (how to design, write, review) | That skill, as a new version |
-| What must never happen, or must always be asked, in this harness or one track | A guardrail: `update_guardrails`, on the track when it is about one |
+| What must never happen, or must always be asked, in this harness or one workstream | A guardrail: `update_guardrails`, on the workstream when it is about one |
 | This job only | The harness prompt or a playbook |
 | Something true for now, or a rule that still waits for its home | Harness memory |
 

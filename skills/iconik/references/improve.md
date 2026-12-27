@@ -12,6 +12,21 @@ needs very few of them: 1 to 4 kept edits in each of its tests.
 One wrong fact, a typo or a changed link needs none of this: follow "Fix a skill" in `create-skill.md`. In a
 harness, change the one line in the playbook or prompt, show the user, and save it after their yes.
 
+## Audit a harness or a workstream
+A look at the setup, without test runs. `get_harness` says when the last one was and with which model
+(`last_audit`), and `audit_due` names what nobody checked for 90 days. A newer model often sees what an older
+one wrote badly. Offer it in one sentence, and start after the user's yes. For one workstream, open it with
+`track`.
+1. Read the prompt, the playbooks, the jobs, the guardrails and `list_eval_cases`.
+2. Compare them with what happened: `list_activity` (missed jobs, blocked tasks, rejected approvals) and the
+   last session summaries.
+3. Look for: a rule nobody follows or that is said twice, a job that brings nothing, a playbook that no longer
+   fits, a goal without a number, steps a newer model does not need.
+4. Show the user at most five changes, one line each. Make the ones they agree to.
+5. `save_audit` with what you found and changed, and the model you are. With `track` for one workstream.
+
+Trying a new text against cases is the loop below, and needs its own yes.
+
 ## 1. Agree on the target
 Ask the user what goes wrong or what should be better, with one or two real examples. Then:
 - **Skill:** get every file (`get_skill`, or the local folder). If the user may not edit it, offer

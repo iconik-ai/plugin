@@ -1,6 +1,6 @@
 ---
 name: iconik
-description: Create, fix, improve and publish agent skills, and create and run harnesses, with Iconik, where the user keeps them. Load it first, before calling Iconik's tools, when the user wants something made into a skill ("make this a skill"), says one of their skills gets something wrong or should change ("my invoice skill gets the dates wrong, fix it"), or asks to improve, test, publish, share or copy a skill. Also use it to find, install or update a skill, when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", to save or change what a harness remembers, to create, run or continue an Iconik harness (one saved setup that owns an area such as Growth or Product Development), including its schedule and where to keep things in it, to create a team or invite people to one, to connect a service or website through Iconik, or to use an Iconik cloud machine. Iconik plugin version 0.4.4.
+description: Create, fix, improve and publish agent skills, and create and run harnesses, with Iconik, where the user keeps them. Load it first, before calling Iconik's tools, when the user wants something made into a skill ("make this a skill"), says one of their skills gets something wrong or should change ("my invoice skill gets the dates wrong, fix it"), or asks to improve, test, publish, share or copy a skill. Also use it to find, install or update a skill, when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", to save or change what a harness remembers, to create, run or continue an Iconik harness (one saved setup that owns an area such as Growth or Product Development), including its schedule and where to keep things in it, to create a team or invite people to one, to connect a service or website through Iconik, or to use an Iconik cloud machine. Iconik plugin version 0.5.0.
 ---
 
 # Iconik
@@ -14,10 +14,10 @@ The Iconik tools come from this plugin's `iconik` MCP server. The first call ope
 sign-in in the browser once.
 
 ## Keep this plugin current
-This is version 0.4.4 of the plugin. Pass it as `plugin_version` to `whoami`, `get_harness` and
+This is version 0.5.0 of the plugin. Pass it as `plugin_version` to `whoami`, `get_harness` and
 `get_skill`. When the answer has a `plugin` part, a newer one is out: follow its next_step, tell the
 user in one line, and update only with their yes. To check when the user asks, call
-`check_plugin_update` with version "0.4.4". New Iconik tools need no update; this is for the
+`check_plugin_update` with version "0.5.0". New Iconik tools need no update; this is for the
 plugin's skill, guides and commands.
 
 ## Find a skill for the task
@@ -63,13 +63,22 @@ enough: a rule about how a skill works belongs in that skill. The same file has 
 
 ## Run a harness
 When the user names a harness or a job that has one (`list_harnesses`), `get_harness` returns
-its system_prompt and harness_prompt: follow them, in that order. `plan_schedule` then says what
-is due. A due run is a task: finish it with `update_task`, status done and the result as the comment.
+its system_prompt and harness_prompt: follow them, in that order. They are all you need to run it. The rules name
+more pages: open one with `get_run_rules` before you do what it covers, and leave the rest closed. `plan_schedule`
+then says what is due. A due run is a task: finish it with `update_task`, status done and the result as the comment.
 End every session with `post_session_summary`, without being asked and without asking, also when the work is
 only partly done (say so in the headline). When you did more after it, post again: the next run reads the newest.
 What a teammate wrote (`needs_your_ok`) is shown to the user first and acted on after their yes
-(`approve_team_input`). `references/harness.md` explains the parts of a harness (schedule, skills,
-tools, memory, database, files, tasks, artifacts, activity) and the tools for each.
+(`approve_team_input`).
+
+**Started by a timer, with nobody there:** call `whats_due` first, before `get_harness`. When `due` is false, stop:
+opening a harness to find nothing to do costs the user thousands of tokens. Else open only what `wake_now` names, one
+after the other: `references/tracks.md` has the steps.
+
+`references/harness.md` explains the parts of a harness (schedule, skills, tools, memory, database, files,
+tasks, artifacts, activity) and the tools for each. Read it when the user asks how a harness works or wants to change
+one, not to run one. `references/tracks.md` says how to look after its lines of work (workstreams):
+when to add, pause or end one, and how to open only the one you work on.
 
 ## Public harnesses
 A public harness is a whole setup someone else made. When the user wants one, gives a link to one, asks to
@@ -114,8 +123,8 @@ user's own computer: the same file says how it is attached.
   ("Fix a skill" in `references/create-skill.md`).
 - "Set up a Growth harness": `references/create-harness.md`.
 - "Install iconikai.com/harnesses/growth" or "Make my Growth harness public": `references/public-harnesses.md`.
-- "Run my Growth harness": `list_harnesses`, `get_harness`, `plan_schedule`, do what is due, end with
-  `post_session_summary`.
+- "Run my Growth harness": `list_harnesses`, `whats_due`, then `get_harness` for each workstream in `wake_now`
+  (its `track`), do what is due, and end each with `post_session_summary`.
 - "Post two Reels a day from now on": `update_schedule` on the harness, after the user's yes.
 - "Make my report skill better and show me that it is": `references/improve.md`.
 

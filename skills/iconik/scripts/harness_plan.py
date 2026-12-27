@@ -51,7 +51,9 @@ LIMITS = {
     "JOB_NAME_MAX": 120,
     "JOB_NOTES_MAX": 500,
     "JOB_TIMES_MAX": 20,
+    "TRACKS_PER_CALL": 20,
 }
+TRACK_FIELDS = {"name", "goal", "goal_target", "goal_due", "note", "next_review_at"}
 FACT_KINDS = ("preference", "decision", "project", "note")
 MODES = ("always", "on_demand")
 GUARDRAILS = {
@@ -73,6 +75,7 @@ JOB_FIELDS = {
     "at",
     "starts_on",
     "active",
+    "if_missed",
     "track",
 }
 # Iconik puts this job in every new harness, so it needs no playbook.
@@ -160,6 +163,7 @@ def skeleton(title: str) -> dict:
         "about": "TODO: one or two sentences people read.",
         "goal": "TODO: the goal in one line, with a number and a date.",
         "guardrails": "auto",
+        "tracks": [],
         "schedule": {
             "jobs": [
                 {"name": FIRST_JOB, "every": "week", "days": ["mon"]},
@@ -321,6 +325,47 @@ def how_often(job: dict) -> str:
     return out
 
 
+def tracks_of(plan: dict) -> list[dict]:
+    tracks = plan.get("tracks")
+    return [t for t in tracks if isinstance(t, dict)] if isinstance(tracks, list) else []
+
+
+def track_problems(plan: dict) -> tuple[list[str], list[str]]:
+    """(errors, warnings) of the lines of work, and of the jobs and first tasks that name one."""
+    errors, warnings, names = [], [], set()
+    if not isinstance(plan.get("tracks") or [], list):
+        return ["plan.json: tracks must be a list."], []
+    for i, track in enumerate(plan.get("tracks") or [], 1):
+        name = " ".join(str(track.get("name") or "").split()) if isinstance(track, dict) else ""
+        if not name:
+            errors.append(f"tracks: track {i} has no name.")
+            continue
+        if extra := sorted(set(track) - TRACK_FIELDS):
+            errors.append(f"track '{name}': unknown field {', '.join(extra)}.")
+        if name.lower() == "general" or len(name) > 80 or name.lower() in names:
+            errors.append(
+                f"track '{name}': a name is used once, has at most 80 characters and is not General."
+            )
+        for field, most in (("goal", 300), ("note", 2_000)):
+            if len(str(track.get(field) or "")) > most:
+                errors.append(f"track '{name}': {field} is longer than {most} characters.")
+        if not str(track.get("goal") or "").strip():
+            warnings.append(f"track '{name}' has no goal, so nobody can tell whether it earns its place.")
+        names.add(name.lower())
+    if len(names) > LIMITS["TRACKS_PER_CALL"]:
+        errors.append(f"{len(names)} tracks; start with at most {LIMITS['TRACKS_PER_CALL']}.")
+    named = [(f"job '{j.get('name')}'", j.get("track")) for j in jobs_of(plan)]
+    named += [
+        (f"task '{t.get('title')}'", t.get("track")) for t in plan.get("tasks") or [] if isinstance(t, dict)
+    ]
+    for what, track in named:
+        if track and str(track).strip().lower() not in names | {"general"}:
+            errors.append(f"{what} names the track '{track}', which is not in tracks.")
+    if names and (idle := names - {str(j.get("track") or "").strip().lower() for j in jobs_of(plan)}):
+        warnings.append(f"no job for: {', '.join(sorted(idle))}. Nothing will be due there by itself.")
+    return errors, warnings
+
+
 def schedule_problems(plan: dict, on_disk: set[str]) -> tuple[list[str], list[str]]:
     schedule = plan.get("schedule")
     if not isinstance(schedule, dict) or not isinstance(schedule.get("jobs") or [], list):
@@ -403,7 +448,9 @@ def check(folder: Path) -> tuple[list[str], list[str]]:
     for missing in sorted(named - on_disk):
         errors.append(f"prompt.md names {missing}, but the file does not exist.")
     schedule_errors, schedule_warnings = schedule_problems(plan, on_disk)
-    errors, warnings = errors + schedule_errors, warnings + schedule_warnings
+    track_errors, track_warnings = track_problems(plan)
+    errors = errors + schedule_errors + track_errors
+    warnings = warnings + schedule_warnings + track_warnings
     for unused in sorted(on_disk - named - {j.get("playbook") for j in jobs_of(plan)}):
         errors.append(f"{unused} is used by no job and not named in prompt.md, so no agent will open it.")
     about = plan.get("playbooks") or {}
@@ -564,6 +611,14 @@ def build_steps(folder: Path, harness_id: str) -> list[dict]:
             "list_harnesses for this title before calling again.",
         }
     ]
+    if tracks := tracks_of(plan):  # before the schedule and the tasks, which name them
+        out.append(
+            {
+                "step": "tracks",
+                "tool": "update_tracks",
+                "arguments": {"harness_id": harness_id, "tracks": tracks},
+            }
+        )
     for i, sql in enumerate(statements(read(folder, "schema.sql")), 1):
         out.append(
             {
@@ -680,7 +735,8 @@ def preview(folder: Path) -> str:
         why = job.get("notes") or (FIRST_JOB_NOTES if job["name"] == FIRST_JOB else "")
         often = how_often(job)
         often = often[0].lower() + often[1:]
-        return f"**{job['name']}**{paused}: {often}{starts}{'. ' if why else ''}{why.rstrip('.')}{how}"
+        part = f" [{job['track']}]" if job.get("track") else ""
+        return f"**{job['name']}**{part}{paused}: {often}{starts}{'. ' if why else ''}{why.rstrip('.')}{how}"
 
     sections = [
         f"# {plan.get('title')}",
@@ -688,6 +744,14 @@ def preview(folder: Path) -> str:
         f"**When agents ask you first:** {GUARDRAILS.get(plan.get('guardrails', 'auto'), '?')}",
         "## What it is told to do\n\n"
         + re.sub(r"^#+ ", "### ", read(folder, "prompt.md").strip(), flags=re.M),
+        *(
+            [
+                "## Lines of work\n"
+                + rows([f"**{t.get('name')}**: {t.get('goal') or 'no goal yet'}" for t in tracks_of(plan)])
+            ]
+            if tracks_of(plan)
+            else []
+        ),
         "## Schedule\nTimes are in the timezone of "
         f"{'the team' if plan.get('team_id') else 'your personal settings'}.\n"
         + rows([job_line(j) for j in jobs]),

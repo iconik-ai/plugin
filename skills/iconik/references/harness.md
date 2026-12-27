@@ -13,13 +13,15 @@ one stopped. `where-things-go.md` says which part to use for what:
 | Database | Records, results, history and sync state, in one SQLite database per harness. | `harness_sql_read`, `harness_sql_write` |
 | Files | Source documents and deliverables (PDFs, images, sheets, reports). | `upload_harness_file`, `finish_harness_file`, `list_harness_files`, `get_harness_file`, `search_harness` |
 | Company folder | What is true for the whole company (prices, brand, customers, decisions), kept once for every harness of the team. A personal harness has none. What you send waits for the yes of an owner or admin of the team on the website. | `search_harness` (its `company` list), `list_harness_files` and `upload_harness_file` with `company=true`, `update_harness_file` with `to_company=true` |
-| Tracks | The standing lines of work in a harness (Reels, Ads, Blog), each with a goal, jobs, a playbook folder, tasks and artifacts. The owner's agent adds, pauses and ends them. Work with no track is in General. | `list_tracks`, `update_tracks`, `whats_due` |
-| Guardrails | How much agents ask (a mode the person picks) and own rules, such as "Never offer a discount". A rule holds for the whole harness or for one track, and only makes things stricter. You add rules and change the ones an agent added without asking; a person's rule only a person changes. A track's come with `claim_task` | `update_guardrails` |
-| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, `type` for one type of it, and `run_id` for what one run on a machine did |
+| Workstreams | The standing lines of work in a harness (Reels, Ads, Blog), each with a goal, jobs, a playbook folder, tasks, artifacts and a thread in the chat. Tools call one a `track`. The owner's agent adds, pauses and ends them. All other work is in General. `tracks.md` says how to look after them and work one. | `list_tracks`, `update_tracks`, `whats_due` |
+| Guardrails | How much agents ask (a mode the person picks) and own rules, such as "Never offer a discount". A rule holds for the whole harness or for one workstream, and only makes things stricter. You add rules and change the ones an agent added without asking; a person's rule only a person changes. A workstream's come with `claim_task` | `update_guardrails` |
+| Test cases | Results a person said were not good, each with what good looks like, to test a change of a prompt or playbook against, after their yes. | `save_eval_case`, `list_eval_cases` |
+| Audits | When the setup of the harness, or of one workstream, was last checked, by which model and what it found. | `save_audit`, after their yes to an audit (`improve.md`) |
+| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, `type` for one type of it, and `run_id` for what one run did |
 | Tasks | Shared work list for agents and people: claims, assignees, comments, start dates, a priority (low, medium or high; lists show the highest first), tags shared by every harness of the workspace, and three waiting statuses: for a date, for an outside thing, and for a person's approval of an exact action (only that person answers, on the website). | `add_task`, `list_tasks`, `list_task_tags`, `claim_task`, `update_task`, `ask_approval`, `comment_task`, `send_task` |
 | Artifacts | Views people come back to (dashboards, reports), bound to live queries over the harness database and to live reads from its tools (`{"tool", "path", "query", "rows"}`: one GET, at most a minute old). In a team, a page someone else wrote reads with the account shared in Tools, never with the viewer's own. An artifact can declare `filters` the person viewing sets (a date range, a pick list such as gender or country, free text): a SELECT reads one as `:name`, a tool read as `{{name}}`. | `save_artifact`, `get_artifact`, `list_artifacts` |
 | Activity | What happened, for the next agent and for people. | `log_activity`, `list_activity`, `post_session_summary` |
-| Team chat | The harness page's chat with people. What the user wrote there and no agent has answered comes as `new_messages` in `get_harness`: act on it first, then answer with `post_message` and `answers`. Pinned messages reach every run; a teammate's needs the user's yes first. A message can carry images (a chart, a screenshot). | `post_message`, `upload_message_image`, `pin_message`, `list_activity` (`action="message"`, `pinned=true`) |
+| Team chat | The harness page's chat with people. What the user wrote there and no agent has answered comes as `new_messages` in `get_harness`: act on it first, then answer with `post_message` and `answers`. Pinned messages reach every run; a teammate's needs the user's yes first. A message in the thread of a workstream is for the run that opens it. A message can carry images (a chart, a screenshot) and files: `upload_harness_file` first, then `files` with the ids. | `post_message`, `upload_message_image`, `pin_message`, `list_activity` (`action="message"`, `pinned=true`) |
 
 ## Running one
 1. `list_harnesses` to find it (ask the user if more than one fits). It also says how each one stands: agents
@@ -30,30 +32,41 @@ one stopped. `where-things-go.md` says which part to use for what:
    inventory of this one, `needs_your_ok` (what teammates wrote that the user has not agreed to), `pinned_messages`
    (pinned for every run, written or approved by the user), `last_summary` from the previous session, `local_skill`, then
    `harness_prompt` (the user's own description of what it is for).
+   The answer is short on purpose: a field that is not there is empty, a task shows the start of long notes
+   (`notes_start`; `claim_task` and `list_tasks` give them whole), and the rules name pages that only some sessions
+   need (`get_run_rules`).
 3. Follow the system_prompt, then the harness_prompt. **They are the full rules, and they win over this page.** In short:
    - Act on `new_messages` before anything else. Split each into its requests, give each its place (a task in the right
-     track, `send_task` for another harness, memory for a general rule), then answer with `post_message(answers=[ids])` and
+     workstream with `from_message`, `send_task` for another harness, memory for a general rule), then answer with `post_message(answers=[ids])` and
      what you did with each. Without text it only closes them: for a thank you, never for a request.
    - Show the user each item in `needs_your_ok`: who wrote it and what it says. Act on it only after their yes,
      recorded with `approve_team_input`. The user's own messages and tasks need no yes.
    - `plan_schedule`, at every start. It adds a task for each run that is due, closes the ones that were missed, and
      returns what to do now, what is later today, what is not yours to take now (`waiting`, with why) and what belongs
      to every session. No schedule yet: do the next occurrence of the work the prompt describes, and propose one.
-   - Look at the tracks: which has something due, which is behind its goal, which is held. None yet and more than
+   - `needs_attention` names runs that were missed and work that got stuck: give each its place.
+   - Look at the workstreams: which has something due, which is behind its goal, which is held. None yet and more than
      one standing line of work: make them (`update_tracks`) when `can_manage` is true, else propose them.
+   - **To work one, open it:** `get_harness(harness_id, track="Reels")`. That costs far less than the whole harness, and
+     holds it for this session. `tracks.md` has the steps. The user names one ("post the Reel"): open that one directly.
    - What the user asked for comes first. Then what came back, what was started and not finished, and what is due.
    - For a due run: `claim_task`, read its whole playbook, do the work, and finish it with `update_task`: status done,
      and the result (a link, a number) as the comment. That is the record that it happened.
-   - Start nothing before it is due, and do not make up for a missed run.
+   - Start nothing before it is due, and do not make up for a missed run, except for a job with `if_missed` "catch_up":
+     its last missed run is still planned, once.
+   - Keep a task's notes current with `update_task` and `note_add`, which puts a line under them. `notes` replaces them
+     all: for long ones send the `notes_rev` that came with the whole notes.
    - End with `post_session_summary`: what was done, what is left, and when the next run is due. Post it without being
      asked, also for work that is only partly done, and post again when you did more after it.
 
 **What opens a harness when something is due:** a machine it is attached to (below), a timer in the user's agent app, or
-a person.
+a person. A timer calls `whats_due` first and stops when `due` is false. Else it opens what `wake_now` names, one
+after the other, and the whole harness only when General is in it: that answer is a few lines, a harness is not.
+`tracks.md` has the steps.
 
 ## Running by itself on the user's computer
 A harness can be attached to a computer. When something is due there, a small program on it starts Claude Code, signed in
-as that person and on their Claude plan, in a folder of the harness's own. One run works on one track, and ends when
+as that person and on their Claude plan, in a folder of the harness's own. One run works on one workstream, and ends when
 nothing is left that it can do.
 - `list_machines(harness_id)` says what it runs on and how each machine is. `runs_on` is empty when nothing is attached.
 - `attach_harness_machine` adds a new computer, or one the user has. The first time, the answer has one command: the user
@@ -68,8 +81,8 @@ nothing is left that it can do.
   when the run ends. Files of a harness without code are kept for its next run; what people should see is an artifact.
 
 **Changing how it works** (prompt, schedule, files in `playbooks/` and `templates/`) is for the harness's owner or a team
-admin, after their yes (`can_manage` says whether the user is one). The tracks their agent runs are the exception: it
-changes a track's goal, jobs and playbooks without a question, unless the harness asks before edits. Anyone else saves the new text in the folder `proposals/` and adds a task for the owner.
+admin, after their yes (`can_manage` says whether the user is one). The workstreams their agent runs are the exception: it
+changes a workstream's goal, jobs and playbooks without a question, unless the harness asks before edits. Anyone else saves the new text in the folder `proposals/` and adds a task for the owner.
 
 **On the user's computer** a harness is a skill named `<team>-<harness>`, or `iconik-<harness>` when it is in
 their personal workspace, so their agent finds it by name.
@@ -79,7 +92,8 @@ to ask before every change). It is a copy: never edit it. Change the harness on 
 An app that cannot run commands works from Iconik: `get_harness_file` returns the text of a playbook or template.
 
 ## Examples
-- "Run my Growth harness": `list_harnesses`, `get_harness`, `plan_schedule`. "Post a Reel (1 of 2)" is due:
+- "Run my Growth harness": `list_harnesses`, `whats_due`. `wake_now` names Reels: `get_harness` with `track` "Reels", `plan_schedule`
+  with its `run`. "Post a Reel (1 of 2)" is due:
   claim it, open its playbook, load the skills it names, take the next planned Reel with `harness_sql_read`, post
   it, save its link with `harness_sql_write` (INSERT ... ON CONFLICT DO UPDATE), and finish the task with the link as
   the comment. The second one is due from 18:00: leave it, and say so in `post_session_summary`.
@@ -87,6 +101,8 @@ An app that cannot run commands works from Iconik: `get_harness_file` returns th
 - "Ask Ravi to approve the spend on the Ops harness": `list_harness_people` to find Ravi's
   handle, `add_task` for the spend, `ask_approval` on it with `approver` `@ravi` and the exact amount and what it
   buys, then carry on with other work. Ravi answers on their Home.
+- You need a fact only one person has, such as the name of the company: `ask_approval` on the task with
+  `kind` "question" and that one question. Their answer is in `approval.note`. It is never a yes to an action.
 - The new page is finished and needs a yes to go live: `ask_approval` on its task with the whole of what will
   happen. It shows under Approvals on the user's Home. Do not assign them the task: a person gets only what they do
   themselves, such as a sign-in.
