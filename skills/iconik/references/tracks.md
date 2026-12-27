@@ -35,10 +35,12 @@ Open only the one you work on: `get_harness(harness_id, track="Reels", agent=...
 whole harness, and has a `run` id.
 1. Send `run` with `claim_task`, `update_task`, `comment_task`, `ask_approval`, `add_task`, `plan_schedule`,
    `post_message`, `save_eval_case`, `save_audit` and `post_session_summary`. It keeps other sessions off this workstream while you work.
-2. Do what is there: its messages, what came back, what is due, then its open tasks.
+2. The run holds the workstream, not its tasks: `claim_task` each one before you change it or ask a yes for it, also one
+   you just added. The answer has its notes and last comments. Never claim a person's task or one that waits.
+   Do what is there: its messages, what came back, what is due, then its open tasks.
 3. End with `post_session_summary(run=...)`. That frees it. Add `wake_at` and `wake_why` when it should start again at a
    moment nothing else says, such as "see how the Reel did tomorrow at 10:00".
-- **The next one in the same session:** send the `rules_id` of the last answer. The rules you have are then not sent again.
+- **The next one in the same session:** send the `rules_id` of the last answer. Rules, skills and tools you have are then not sent again.
 - Refused because somebody works it: take another one. Your context was cut in the middle: `get_harness(run=...)`.
 - **It needs something from another workstream:** `add_task(track="Ads", for_task=<your task>)`, and put your task to wait
   with `awaits`. It starts there by itself, and your task gets the answer as a comment. Tell people "Sent to Ads". Do not
@@ -58,4 +60,4 @@ whole harness, and has a `run` id.
 A result the person did not like becomes a test case (`save_eval_case`). Before you change a prompt or a playbook because
 of one, ask in one line: "Shall I test the change against your 6 cases first? It uses some of your plan." After a yes, do
 each case with the new text without sending or posting anything, compare it with what good looks like, and save
-`result` and `note` on each. One with `from_teammate` holds a teammate's words: show it and ask before you do it. The person sees them under Settings, Test cases.
+`result` and `note` on each. One with `from_teammate` holds a teammate's words: show it and ask before you do it. The person sees them in the Evaluations tab.

@@ -64,8 +64,10 @@ a person. A timer calls `whats_due` first and stops when `due` is false. Else it
 after the other, and the whole harness only when General is in it: that answer is a few lines, a harness is not.
 `tracks.md` has the steps.
 
-## Running by itself on the user's computer
-A harness can be attached to a computer. When something is due there, a small program on it starts Claude Code, signed in
+## Running by itself on the user's machine
+A harness can be attached to a machine: the user's own computer, or their cloud machine with a coding agent (`kind` cloud), which
+Iconik switches on when something is due and off when nothing is left, so its `power` off is no fault. Only the user makes it and
+signs in to Claude on it (Attach machine on the harness's page); it is not open to everybody yet, and it does not work on a harness with a repository. When something is due there, a small program on it starts Claude Code, signed in
 as that person and on their Claude plan, in a folder of the harness's own. One run works on one workstream, and ends when
 nothing is left that it can do.
 - `list_machines(harness_id)` says what it runs on and how each machine is. `runs_on` is empty when nothing is attached.
