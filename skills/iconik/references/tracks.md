@@ -35,8 +35,8 @@ Open only the one you work on: `get_harness(harness_id, track="Reels", agent=...
 whole harness, and has a `run` id.
 1. Send `run` with `claim_task`, `update_task`, `comment_task`, `ask_approval`, `add_task`, `plan_schedule`,
    `post_message`, `save_eval_case`, `save_audit` and `post_session_summary`. It keeps other sessions off this workstream while you work.
-2. The run holds the workstream, not its tasks: `claim_task` each one before you change it or ask a yes for it, also one
-   you just added. The answer has its notes and last comments. Never claim a person's task or one that waits.
+2. `claim_task` each task before you work on it, also one you just added. The answer has its notes and last comments. A
+   small change to a free task of this workstream (done, blocked, a note, `ask_approval`) needs no claim. Never claim a person's task or one that waits.
    Do what is there: its messages, what came back, what is due, then its open tasks.
 3. End with `post_session_summary(run=..., closes=[...])`: the open tasks you finished, each with a comment. That frees it. Add `wake_at` and `wake_why` when it should start again at a
    moment nothing else says, such as "see how the Reel did tomorrow at 10:00".

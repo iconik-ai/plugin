@@ -1,6 +1,6 @@
 ---
 name: iconik
-description: Create, fix, improve and publish agent skills, and create and run harnesses, with Iconik, where the user keeps them. Load it first, before calling Iconik's tools, when the user wants something made into a skill ("make this a skill"), says one of their skills gets something wrong or should change ("my invoice skill gets the dates wrong, fix it"), or asks to improve, test, publish, share or copy a skill. Also use it to find, install or update a skill, when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", to save or change what a harness remembers, to create, run or continue an Iconik harness (one saved setup that owns an area such as Growth or Product Development), including its schedule and where to keep things in it, to create a team or invite people to one, to connect a service or website through Iconik, or to use an Iconik cloud machine. Iconik plugin version 0.5.2.
+description: Create, fix, improve and publish agent skills, and create and run harnesses, with Iconik, where the user keeps them. Load it first, before calling Iconik's tools, when the user wants something made into a skill ("make this a skill"), says one of their skills gets something wrong or should change ("my invoice skill gets the dates wrong, fix it"), or asks to improve, test, publish, share or copy a skill. Also use it to find, install or update a skill, when a task might be covered by one of the user's Iconik skills, when a skill says "Managed by Iconik", to save or change what a harness remembers, to create, run or continue an Iconik harness (one saved setup that owns an area such as Growth or Product Development), including its schedule and where to keep things in it, to create a team or invite people to one, to connect a service or website through Iconik, or to use an Iconik cloud machine. Iconik plugin version 0.5.3.
 ---
 
 # Iconik
@@ -14,10 +14,10 @@ The Iconik tools come from this plugin's `iconik` MCP server. The first call ope
 sign-in in the browser once.
 
 ## Keep this plugin current
-This is version 0.5.2 of the plugin. Pass it as `plugin_version` to `whoami`, `get_harness` and
+This is version 0.5.3 of the plugin. Pass it as `plugin_version` to `whoami`, `get_harness` and
 `get_skill`. When the answer has a `plugin` part, a newer one is out: follow its next_step, tell the
 user in one line, and update only with their yes. To check when the user asks, call
-`check_plugin_update` with version "0.5.2". New Iconik tools need no update; this is for the
+`check_plugin_update` with version "0.5.3". New Iconik tools need no update; this is for the
 plugin's skill, guides and commands.
 
 ## Find a skill for the task
