@@ -1,6 +1,6 @@
 {
   "name": "iconik",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "One harness for every agent you run. They share one set of skills, memory, tools, files and data, and pick up a job where the last agent stopped.",
   "author": {
     "name": "Iconik",

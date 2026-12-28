@@ -53,7 +53,7 @@ turns its permission prompts off.
 | Post where your team reads it | `post_message`, `upload_message_image`, `add_task`, `send_task`, `comment_task`, `post_session_summary` |
 | Change a harness, its schedule and its data | `create_harness`, `update_harness`, `update_task_tag`, `update_schedule`, `plan_schedule`, `harness_sql_write`, `save_artifact`, `upload_harness_file`, `save_memory` |
 | Send, change or delete in a service you connected | `call_connector_api_write`, `call_connector_api_delete`, `call_connector_tool`. Only for accounts you connected or a teammate shared with you, and only with the tools switched on there. Delete tools start off. |
-| Delete in Iconik (cannot be undone) | `delete_skill`, `delete_harness`, `delete_harness_file`, `delete_artifact`, `forget_memory`, `remove_skill_media`, `disconnect_connector` |
+| Delete in Iconik (cannot be undone) | `delete_skill`, `delete_harness` (a run on a machine only marks things deprecated), `delete_harness_file`, `delete_artifact`, `forget_memory`, `remove_skill_media`, `disconnect_connector` |
 | Start a cloud machine, which uses your hours | `start_machine` |
 | Let a harness run on your computer, on your Claude plan | `attach_harness_machine`, `run_harness_now`, `pause_harness_machine`. Start itself is yours, on the harness page. |
 | Give your agent a command that saves a harness as a skill on your computer | `install_harness` |

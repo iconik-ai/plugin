@@ -73,14 +73,25 @@ signs in to Claude on it (Attach machine on the harness's page); it is not open 
 as that person and on their Claude plan, in a folder of the harness's own. One run works on one workstream, and ends when
 nothing is left that it can do.
 - `list_machines(harness_id)` says what it runs on and how each machine is. `runs_on` is empty when nothing is attached.
-- `attach_harness_machine` adds a new computer, or one the user has. The first time, the answer has one command: the user
-  runs it on that computer. The page Runs on of the harness has the same steps, and the last one, Start, is theirs: it
-  shows what the runs may use.
+- `attach_harness_machine` attaches a machine the user already connected (`list_machines` has its id), after their yes. It
+  runs nothing yet: the user presses Start on the harness's page, which shows what the runs may use. It connects no new
+  computer: the user does that on the Machines page or with Attach machine on the harness's page, which shows one command
+  to run on it.
+- `machine_suggestion` in the answer of `post_session_summary`: this harness runs on no machine, and the user has one
+  connected. Tell them in one line and ask whether to attach it. On a no, or with nobody there, leave it. Iconik sends
+  it once a day for three days and then not for a month, so never bring it up without it.
+- Every machine has a default Claude model for its runs, and one harness there can have its own. Tell the user the default when you
+  attach a machine and ask whether this harness needs another one (`model`). `list_machines` has the models and what each machine
+  uses; `set_machine_model` changes the default, or with `harness_id` that harness only, from the next run on.
 - `run_harness_now` starts a run without waiting for the schedule. `list_harness_runs` shows how runs went and what each
   one left. `pause_harness_machine` pauses a machine, or lets it go on.
 - **In such a run nobody is there.** Decide what you can. For what needs a person, put the question on the task
-  (`waiting_approval`, or a comment) and go on with the next one. The changes that need the owner (prompt, playbooks,
-  schedule, sharing, public page) are not there in a run: write the text in `proposals/` and add a task.
+  (`waiting_approval`, or a comment) and go on with the next one. A run changes workstreams, playbooks,
+  the schedule, rules, memory and files itself. The harness's prompt, settings, skills and tools (`update_harness`) and the text of
+  one of its skills (`change_harness_skill`) wait for the user: the tool asks them with the exact change, and Iconik
+  makes it after their yes.
+- **What a run deletes is deprecated**, not gone: a file, an artifact, a memory fact, the harness. No agent uses it.
+  `list_deprecated` shows it, and `restore_deprecated` brings it back when the user asks. Without a run, a delete is for good.
 - With a repository, a run gets a copy on a branch of its own. Commit there and write the branch on the task. It is pushed
   when the run ends. Files of a harness without code are kept for its next run; what people should see is an artifact.
 
