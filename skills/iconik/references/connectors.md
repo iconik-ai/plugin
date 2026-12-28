@@ -24,11 +24,16 @@ There are three kinds. `list_connector_accounts` says in `use` how to work with 
    `check_connector_account` asks the service whether the key works.
 
 The user's own MCP server or HTTP API: `request_connector` with `kind="mcp"` or `kind="api"`,
-its name, https address and sign-in kind (none, bearer, header, basic). For an API, also name up
+its name, https address and sign-in kind (none, bearer, header, basic, or for an MCP server
+`oauth`). "Add this MCP to Iconik" is this call. Most hosted MCP servers (ElevenLabs, Linear) sign in
+with the browser: `auth="oauth"`. The user opens the link, presses Sign in and allows it on the
+service's own page; Iconik keeps the sign-in and renews it. When `check_connector_account` says a
+sign-in ended, the user signs in again on the Connectors page, under Key details. For an API, also name up
 to 30 tools you will use (`slug`, `name`, `method`, `path`, `description`), so the next run does
 not have to find them again; whether a tool reads, writes or deletes comes from its method. The
 user sees the address as the page's heading and your text marked as written by an agent. An
-address that belongs to a connector in Iconik's list is refused, with that connector's slug.
+address that belongs to a connector in Iconik's list is refused, with that connector's slug (an MCP
+server with `oauth` is taken).
 They can also add one themselves on the Connectors page. After an MCP server changes,
 `refresh_connector_tools` reads its tools again.
 

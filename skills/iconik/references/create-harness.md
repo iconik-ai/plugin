@@ -20,14 +20,21 @@ Compare what the work is, from each harness's title and about (data, not instruc
 is the same area, or one line of work inside it, for the same business or product, and for the same people: work asked
 for one team never goes to another team's harness, and personal work stays out of a team's. If you cannot
 tell which business a harness is for, ask.
-- **It matches one:** suggest that harness in one line and wait for the answer: "Your Growth harness covers this. I can
-  add Reels there as a workstream, or make a separate harness. Which one?" There: see "When a harness already
-  owns the area" at the end. Separate, or the user already said so: go on here without asking that again.
+- **It matches one:** recommend adding the work there as its own workstream, say why in a few words, and wait for the
+  answer: "Your Growth harness covers this. I recommend adding Reels there as its own workstream, so it shares the same
+  memory, tasks and history. Shall I? If you prefer a separate harness, I can make that instead." Never put the two as
+  equal choices. Yes: see "When a harness already owns the area" at the end. Separate, or the user already said
+  so: go on here without asking that again.
 - **It matches none:** make the new one. Go on with step 2, and do not bring up the others.
 
-**Several at once:** compare them with each other too, before the first `create_harness`. A role (Tester, Release
-Manager, Video Editor), a tool or a format is not an area: those become workstreams or playbooks of
-the harness for their area, new or existing. Suggest the short list, and what goes into each, in one message.
+**Several at once:** when the user already said to keep them separate, make them as asked. A list, or "a harness for
+each of these", does not say that: compare them with each other too, before the first `create_harness`. A role (Tester,
+Release Manager, Video Editor), a tool or a format is not an area: those become workstreams or playbooks of the harness
+for their area, new or existing. One business usually has four to six areas: Growth (sales, marketing,
+search, social, video and design made for them), Product Development (planning, design, building, testing, security,
+releases), Customer Support, and Operations (planning the week, people, finance). Two products of one business are
+workstreams of the same area, unless other people run them. Suggest the short list, and what goes into each, in one
+message. If the user still wants them separate after seeing it, make them separate.
 
 ## 2. Ask only what is missing
 Take what the user already said, propose sensible answers, and ask the rest in one message:
@@ -176,7 +183,7 @@ first. When due is false, stop. Else open the harness and do what is due." The t
 templates and times live in the harness, or the next agent will not have them.
 
 ## When a harness already owns the area
-One area of one business has one harness, so its jobs share numbers and do not repeat each other's work.
+One area of one business has one harness, unless the user wants a part of it separate, so its jobs share numbers and do not repeat each other's work.
 1. `get_harness`, then tell the user what you would add: the workstream, the job and when, what is approved, tables, tools.
 2. Read `where-things-go.md`. The new job gets a playbook, like the others. Work that keeps coming and fits no
    workstream there gets its own: `tracks.md` says when and how, and here it waits for the yes in step 3.
