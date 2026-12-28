@@ -17,7 +17,7 @@ one stopped. `where-things-go.md` says which part to use for what:
 | Guardrails | How much agents ask (a mode the person picks) and own rules, such as "Never offer a discount". A rule holds for the whole harness or for one workstream, and only makes things stricter. You add rules and change the ones an agent added without asking; a person's rule only a person changes. A workstream's come with `claim_task` | `update_guardrails` |
 | Test cases | Results a person said were not good, each with what good looks like, to test a change of a prompt or playbook against, after their yes. | `save_eval_case`, `list_eval_cases` |
 | Audits | When the setup of the harness, or of one workstream, was last checked, by which model and what it found. | `save_audit`, after their yes to an audit (`improve.md`) |
-| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, `type` for one type of it, and `run_id` for what one run did |
+| History | Everything done in the harness: each change with its values before and after, and every other tool use. Who, in which agent, with which tool. It writes itself and nobody edits it | `list_activity` with `history=true`, `type` for one type of it, and `run_id` for the changes one run made (with `action="summary,message"`: what it wrote) |
 | Tasks | Shared work list for agents and people: claims, assignees, comments, start dates, a priority (low, medium or high; lists show the highest first), tags shared by every harness of the workspace, and three waiting statuses: for a date, for an outside thing, and for a person's approval of an exact action (only that person answers, on the website). | `add_task`, `list_tasks`, `list_task_tags`, `claim_task`, `update_task`, `ask_approval`, `comment_task`, `send_task` |
 | Artifacts | Views people come back to (dashboards, reports), bound to live queries over the harness database and to live reads from its tools (`{"tool", "path", "query", "rows"}`: one GET, at most a minute old). In a team, a page someone else wrote reads with the account shared in Tools, never with the viewer's own. An artifact can declare `filters` the person viewing sets (a date range, a pick list such as gender or country, free text): a SELECT reads one as `:name`, a tool read as `{{name}}`. | `save_artifact`, `get_artifact`, `list_artifacts` |
 | Activity | What happened, for the next agent and for people. | `log_activity`, `list_activity`, `post_session_summary` |
@@ -107,6 +107,15 @@ An app that cannot run commands works from Iconik: `get_harness_file` returns th
   buys, then carry on with other work. Ravi answers on their Home.
 - You need a fact only one person has, such as the name of the company: `ask_approval` on the task with
   `kind` "question" and that one question. Their answer is in `approval.note`. It is never a yes to an action.
+- A run on a cloud machine needs a program that is not there: npm, pip and downloads need no yes. For an Ubuntu
+  package, `ask_approval` on the task with `install` (package names) and `ask` (why). The owner of the machine says
+  yes, on the phone too, and the machine installs it before its next run.
+- You asked and the run ends: before that, note on the task what is done and what comes after the answer. On a cloud
+  machine the next run goes on in the same conversation when it was short; else it has only the notes. Read the answer
+  on the task and the files again: time has passed.
+- A run on a machine can ask one other agent, `reviewer` (the Agent tool), to look at what it made: pictures, plans, texts.
+  It sees only the files you name, so give full paths. Where a playbook asks for a second opinion, use it, and never score
+  your own work in its place.
 - The new page is finished and needs a yes to go live: `ask_approval` on its task with the whole of what will
   happen. It shows under Approvals on the user's Home. Do not assign them the task: a person gets only what they do
   themselves, such as a sign-in.

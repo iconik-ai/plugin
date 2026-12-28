@@ -28,6 +28,10 @@ Running time is billed to the machine's owner and counts toward their monthly ho
   it only when work is about to begin.
 - An unused machine switches off after its idle limit. Stop it yourself instead of waiting.
 - If the machine belongs to someone else, its hours are theirs: ask the user before long jobs.
+- `list_machine_sessions` lists when a machine was on, who or what started it, and what each time cost in dollars, with
+  the totals for the dates you give. It takes a Blender machine (`mc_`) or one that runs harnesses (`rn_`), and only its
+  owner's agent may ask. The cost is the rent of the cloud computer, not a bill, and nothing of what the agent used.
+  What one run did: `list_activity` with its id as `run_id`, and with `action="summary,message"` what it wrote.
 - When a start fails, `get_machine` says why. Tell the user rather than starting it repeatedly.
 
 ## Example
